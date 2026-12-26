@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <!-- Website mata -->
+<meta charset="UTF-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+
+<!-- Disable transformation -->
+<meta http-equiv="Cache-Control" content="no-transform" />
+<meta http-equiv="Cache-Control" content="no-siteapp" />
+
+<meta name="theme-color" content="#f8f5ec" />
+<meta name="msapplication-navbutton-color" content="#f8f5ec">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="#f8f5ec">
+
+<!-- Website description -->
+
+<meta name="description" content="浅谈PCIe的TPH(TLP Processing Hints)" />
+
+
+<!-- Website keywords -->
+
+<meta name="keywords" content="PCI&amp;PCIe, L" />
+
+
+
+
+<!-- Website rss -->
+
+<link rel="alternate" href="/atom.xml" title="L" type="application/atom+xml">
+
+
+<!-- Website favicon -->
+
+<link rel="shortcut icon" type="image/x-icon" href="/favicon.ico?v=3.0.0" />
+
+
+<!-- Canonical, good for google search engine -->
+<link rel="canonical" href="http://liujunming.github.io/2026/12/26/浅谈PCIe的TPH-TLP-Processing-Hints/" />
+
+<!-- Fancybox styling -->
+
+<link rel="stylesheet" type="text/css" href="/lib/fancybox/jquery.fancybox.css" />
+
+
+<!-- MathJax (LaTeX) support -->
+
+
+<!-- Theme styling -->
+<link rel="stylesheet" type="text/css" href="/css/style.css?v=3.0.0" />
+
+<!-- Analytics and push -->
+
+
+
+  
+
+
+
+<!-- LeanCloud Counter -->
+
+
+<script>
+  window.config = {"leancloud":{"app_id":null,"app_key":null,"server_url":null,"cdn":null},"toc":true,"fancybox":true,"pjax":true,"latex":false};
+</script>
+  
+  <title>浅谈PCIe的TPH(TLP Processing Hints) - L</title>
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+<body>
+  <div class="scrollPercentage"></div>
+  <div id="mobile-navbar" class="mobile-navbar">
+  <div class="mobile-header-logo">
+    <a href="/." class="logo">L</a>
+  </div>
+  <div class="mobile-navbar-icon">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+</div>
+
+<nav id="mobile-menu" class="mobile-menu slideout-menu">
+  <ul class="mobile-menu-list">
+    
+    <a href="/">
+      <li class="mobile-menu-item">
+        
+        
+        首页              </li>
+    </a>
+    
+    <a href="/archives/">
+      <li class="mobile-menu-item">
+        
+        
+        归档              </li>
+    </a>
+    
+    <a href="/categories">
+      <li class="mobile-menu-item">
+        
+        
+        分类              </li>
+    </a>
+    
+    <a href="/tags">
+      <li class="mobile-menu-item">
+        
+        
+        标签              </li>
+    </a>
+    
+    <a href="/links">
+      <li class="mobile-menu-item">
+        
+        
+        Links              </li>
+    </a>
+    
+    <a href="/books">
+      <li class="mobile-menu-item">
+        
+        
+        Books              </li>
+    </a>
+    
+    <a href="/course">
+      <li class="mobile-menu-item">
+        
+        
+        Course              </li>
+    </a>
+    
+  </ul>
+</nav>
+  <div class="container" id="mobile-panel">
+    <header id="header" class="header">
+      <div class="logo-wrapper">  
+  <a href="/." class="logo">L</a>  
+</div>  
+  
+<nav class="site-navbar">  
+    
+    <ul id="menu" class="menu">  
+        
+        <li class="menu-item">  
+          <a class="menu-item-link" href="/">  
+              
+              
+              首页  
+              
+          </a>  
+        </li>  
+        
+        <li class="menu-item">  
+          <a class="menu-item-link" href="/archives/">  
+              
+              
+              归档  
+              
+          </a>  
+        </li>  
+        
+        <li class="menu-item">  
+          <a class="menu-item-link" href="/categories">  
+              
+              
+              分类  
+              
+          </a>  
+        </li>  
+        
+        <li class="menu-item">  
+          <a class="menu-item-link" href="/tags">  
+              
+              
+              标签  
+              
+          </a>  
+        </li>  
+        
+        <li class="menu-item">  
+          <a class="menu-item-link" href="/links">  
+              
+              
+              Links  
+              
+          </a>  
+        </li>  
+        
+        <li class="menu-item">  
+          <a class="menu-item-link" href="/books">  
+              
+              
+              Books  
+              
+          </a>  
+        </li>  
+        
+        <li class="menu-item">  
+          <a class="menu-item-link" href="/course">  
+              
+              
+              Course  
+              
+          </a>  
+        </li>  
+        
+    </ul>  
+    
+</nav>  
+
+    </header>
+    <main id="main" class="main">
+      <div class="content-wrapper">
+        <div id="content" class="content">
+          <article class="post">
+  <header class="post-header">
+    <h1 class="post-title">
+      
+      浅谈PCIe的TPH(TLP Processing Hints)
+      
+    </h1>
+
+    <div class="post-meta">
+      <span class="post-time">
+        2026-12-26
+      </span>
+      
+      
+      <span class="post-category">
+        
+        <a href="/categories/PCI-PCIe/">PCI&amp;PCIe</a>
+        
+      </span>
+      
+      
+    </div>
+  </header>
+
+  
+  <div class="post-toc" id="post-toc">
+    <h2 class="post-toc-title">文章目录</h2>
+    <div class="post-toc-content">
+      <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#What"><span class="toc-number">1.</span> <span class="toc-text">What</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Why"><span class="toc-number">2.</span> <span class="toc-text">Why</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%BA%E7%A1%80-Example"><span class="toc-number">3.</span> <span class="toc-text">基础 Example</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%8D%E4%BD%BF%E7%94%A8-TPH"><span class="toc-number">3.1.</span> <span class="toc-text">不使用 TPH</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8-TPH"><span class="toc-number">3.2.</span> <span class="toc-text">使用 TPH</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#How"><span class="toc-number">4.</span> <span class="toc-text">How</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#TLP-%E4%B8%AD%E6%90%BA%E5%B8%A6-TH%E3%80%81PH-%E5%92%8C-ST"><span class="toc-number">4.1.</span> <span class="toc-text">TLP 中携带 TH、PH 和 ST</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#ST-Table-%E5%8F%AF%E4%BB%A5%E6%94%BE%E5%9C%A8-TPH-Capability%EF%BC%8C%E4%B9%9F%E5%8F%AF%E4%BB%A5%E6%94%BE%E5%9C%A8-MSI-X-Table"><span class="toc-number">4.2.</span> <span class="toc-text">ST Table 可以放在 TPH Capability，也可以放在 MSI-X Table</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#ST-Table-%E4%BD%8D%E4%BA%8E-MSI-X-Table-%E6%97%B6%EF%BC%8C%E5%A4%8D%E7%94%A8%E6%AF%8F%E4%B8%AA-Entry-%E7%9A%84-Vector-Control"><span class="toc-number">4.3.</span> <span class="toc-text">ST Table 位于 MSI-X Table 时，复用每个 Entry 的 Vector Control</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#ST-Table-%E4%B8%8E-MSI-X-Vector-%E7%9A%84%E5%85%B3%E7%B3%BB"><span class="toc-number">4.4.</span> <span class="toc-text">ST Table 与 MSI-X Vector 的关系</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E4%B8%AA%E7%AE%80%E5%8D%95%E7%9A%84%E5%8F%96%E8%88%8D"><span class="toc-number">5.</span> <span class="toc-text">一个简单的取舍</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AE%B0%E5%BF%86%E5%9B%BE"><span class="toc-number">6.</span> <span class="toc-text">记忆图</span></a></li></ol>
+    </div>
+  </div>
+  
+
+  <div class="post-content">
+    
+    <p>本文通过一个网卡 DMA 写入 Host 内存的例子，浅谈 PCIe 的 <strong>TPH(TLP Processing Hints)</strong>，并重点介绍 <strong>Steering Tag(ST)Table 放在 MSI-X Table 中</strong>的情况。<span id="more"></span></p>
+<p>为便于理解，下面只讨论 TPH Requester 发起 Memory Request 的基本路径，以及 ST 如何通过 MSI-X Table 保存和使用。不展开所有 Processing Hint 编码、平台缓存拓扑和性能调优细节。</p>
+<h2 id="What"><a href="#What" class="headerlink" title="What"></a>What</h2><p>先把最容易混淆的一点说清楚：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">TPH 提供的是数据处理提示</span><br><span class="line">        ≠</span><br><span class="line">TPH 改变了 DMA 请求访问的物理地址</span><br></pre></td></tr></table></figure>
+
+<p><strong>TPH 是 PCIe 的一项可选能力，允许设备在发往 Host 内存的请求中携带提示信息，帮助平台决定如何处理这些数据。</strong> 这些提示通过 TLP 中的 TH、PH 和 ST 等字段表达。(<a href="https://docs.kernel.org/PCI/tph.html">Linux Kernel Documentation</a>)</p>
+<p>可以简单理解为：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">普通 DMA：</span><br><span class="line">    设备告诉 Host：我要读 / 写哪个地址</span><br><span class="line"></span><br><span class="line">带 TPH 的 DMA：</span><br><span class="line">    设备告诉 Host：我要读 / 写哪个地址，</span><br><span class="line">    以及这批数据后续可能怎样被使用、适合怎样处理</span><br></pre></td></tr></table></figure>
+
+<p>例如，网卡收到网络数据后，通过 DMA 将数据写入 Host 内存，而 CPU 很快就要处理这些数据。平台如果支持相应的 TPH 优化，就可以根据提示，让数据更有机会进入合适的 CPU Cache 层级，减少 CPU 后续访问数据时的等待。(<a href="https://docs.kernel.org/PCI/tph.html">Linux Kernel Documentation</a>)</p>
+<p>所以：</p>
+<blockquote>
+<p>TPH 不负责搬运数据，也不改变 DMA 的目标地址；它只是给平台提供一个”这批数据可能怎样被使用”的提示。</p>
+</blockquote>
+<p>TPH (TLP Processing Hints) is a PCIe feature that allows endpoint devices to provide optimization hints for requests that target memory space. These hints, in a format called Steering Tags (STs), are embedded in the requester’s TLP headers, enabling the system hardware, such as the Root Complex, to better manage platform resources for these requests.</p>
+<p>For example, on platforms with TPH-based direct data cache injection support, an endpoint device can include appropriate STs in its DMA traffic to specify which cache the data should be written to. This allows the CPU core to have a higher probability of getting data from cache, potentially improving performance and reducing latency in data processing.</p>
+<h2 id="Why"><a href="#Why" class="headerlink" title="Why"></a>Why</h2><p>考虑一个常见场景：网卡收到数据包后，将数据 DMA 写入 Host 内存，随后 CPU 处理这些数据。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">网卡收到数据</span><br><span class="line">    ↓</span><br><span class="line">DMA 写入 Host 内存</span><br><span class="line">    ↓</span><br><span class="line">CPU 读取并处理数据</span><br></pre></td></tr></table></figure>
+
+<p>如果数据先落到离目标 CPU 较远的内存或缓存位置，CPU 后续处理时可能还需要从其他层级取回数据。</p>
+<p>对于数据量大、访问频繁的 I&#x2F;O 场景，这可能增加访问延迟，也可能带来额外的缓存和互连流量。</p>
+<p>但设备通常比 Host 更清楚自己发出的这笔 DMA 属于什么工作负载。例如，设备知道某些数据写入后很快会被 CPU 读取。</p>
+<p>TPH 就提供了一个提示通道：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">设备知道数据的使用特征</span><br><span class="line">        ↓</span><br><span class="line">通过 TPH 把提示放进请求 TLP</span><br><span class="line">        ↓</span><br><span class="line">Root Complex / 平台硬件根据提示优化数据处理</span><br></pre></td></tr></table></figure>
+
+<p>因此，TPH 的目的可以概括为：</p>
+<blockquote>
+<p>让设备把数据的使用意图告诉平台，帮助平台更合理地安排数据的缓存和处理位置。(<a href="https://www.phoronix.com/news/AMD-PCIe-TPH-Linux-Patches">Phoronix</a>)</p>
+</blockquote>
+<p>需要注意，TPH 是 Hint，不是强制命令。平台是否支持、是否采用提示，以及最终能否改善性能，都取决于平台实现和工作负载。</p>
+<h2 id="基础-Example"><a href="#基础-Example" class="headerlink" title="基础 Example"></a>基础 Example</h2><p>假设网卡有多个 RX Queue，每个队列接收的数据通常由某个 CPU 处理。</p>
+<p>例如：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">RX Queue 0 → CPU 0 处理</span><br><span class="line">RX Queue 1 → CPU 1 处理</span><br><span class="line">RX Queue 2 → CPU 2 处理</span><br></pre></td></tr></table></figure>
+
+<p>网卡收到数据包后，会把数据 DMA 写入对应的 Host 内存。之后，负责该队列的 CPU 会读取这些数据。</p>
+<h3 id="不使用-TPH"><a href="#不使用-TPH" class="headerlink" title="不使用 TPH"></a>不使用 TPH</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">网卡 RX Queue 0</span><br><span class="line">        │</span><br><span class="line">        │ DMA Write</span><br><span class="line">        ▼</span><br><span class="line">    Host 内存</span><br><span class="line">        │</span><br><span class="line">        ▼</span><br><span class="line">    CPU 0 读取数据</span><br></pre></td></tr></table></figure>
+
+<p>设备只发出普通 DMA 写请求，平台按照常规路径处理数据。</p>
+<h3 id="使用-TPH"><a href="#使用-TPH" class="headerlink" title="使用 TPH"></a>使用 TPH</h3><p>如果平台提供了与 CPU 0 对应的 Steering Tag，网卡就可以在相关 DMA 请求中携带这个 ST：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line">网卡 RX Queue 0</span><br><span class="line">        │</span><br><span class="line">        │ DMA Write + ST(CPU 0)</span><br><span class="line">        ▼</span><br><span class="line">    Root Complex</span><br><span class="line">        │</span><br><span class="line">        │ 根据 ST 提示处理数据</span><br><span class="line">        ▼</span><br><span class="line">    更适合 CPU 0 后续访问的缓存位置</span><br><span class="line">        │</span><br><span class="line">        ▼</span><br><span class="line">    CPU 0 读取数据</span><br></pre></td></tr></table></figure>
+
+<p>这里表达的是一种优化意图：<strong>让 DMA 写入的数据更有机会进入目标 CPU 后续访问时更容易命中的缓存位置。</strong> 具体的数据放置行为由平台硬件决定，不是设备通过 ST 直接指定某个物理 Cache Way 或物理地址。(<a href="https://wangzhou.github.io/TPH-analysis/">TPH Analysis</a>)</p>
+<h2 id="How"><a href="#How" class="headerlink" title="How"></a>How</h2><p>只看三个关键点。</p>
+<h3 id="TLP-中携带-TH、PH-和-ST"><a href="#TLP-中携带-TH、PH-和-ST" class="headerlink" title="TLP 中携带 TH、PH 和 ST"></a>TLP 中携带 TH、PH 和 ST</h3><p>TPH 信息放在 Requester 发出的 TLP Header 中，主要涉及三个字段：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">TH：表示该请求是否携带 TPH 信息</span><br><span class="line"></span><br><span class="line">PH：Processing Hint，描述数据访问/使用特征</span><br><span class="line"></span><br><span class="line">ST：Steering Tag，提供更细粒度的平台处理提示</span><br></pre></td></tr></table></figure>
+
+<p>可以简单理解为：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">TH：这笔请求带了 TPH 提示</span><br><span class="line"></span><br><span class="line">PH：这类数据大致是什么使用模式</span><br><span class="line"></span><br><span class="line">ST：进一步提示平台，数据适合交给哪个处理资源/缓存位置</span><br></pre></td></tr></table></figure>
+
+<p>PH 提供较粗粒度的提示，ST 则携带平台相关的 Steering 信息。ST 的具体含义由平台定义，设备不应该自行假设某个 ST 数值对应哪个 CPU 或 Cache。(<a href="https://www.pedestrian.com.cn/_downloads/d2f2495e73c44b8c3a8dfd4c399f50f0/PCIE_V4.0.pdf">PCIe Base Specification</a>)</p>
+<h3 id="ST-Table-可以放在-TPH-Capability，也可以放在-MSI-X-Table"><a href="#ST-Table-可以放在-TPH-Capability，也可以放在-MSI-X-Table" class="headerlink" title="ST Table 可以放在 TPH Capability，也可以放在 MSI-X Table"></a>ST Table 可以放在 TPH Capability，也可以放在 MSI-X Table</h3><p>设备需要保存可供请求使用的 Steering Tag。PCIe 规范允许 ST Table 放在两个位置之一：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">位置一：TPH Requester Extended Capability 内</span><br><span class="line"></span><br><span class="line">位置二：与 MSI-X Table 组合存放</span><br></pre></td></tr></table></figure>
+
+<p>对于实现 MSI-X 的 Function，ST Table 的位置由设备实现决定，软件可以通过 TPH Requester Capability 中的 <strong>ST Table Location</strong> 字段发现。两种位置对同一个 Function 不能同时使用。(<a href="https://www.pedestrian.com.cn/_downloads/d2f2495e73c44b8c3a8dfd4c399f50f0/PCIE_V4.0.pdf">PCIe Base Specification</a>)</p>
+<p><img src="/images/2026/12/001.png"></p>
+<p>本文重点看第二种：<strong>ST Table 位于 MSI-X Table 中。</strong></p>
+<h3 id="ST-Table-位于-MSI-X-Table-时，复用每个-Entry-的-Vector-Control"><a href="#ST-Table-位于-MSI-X-Table-时，复用每个-Entry-的-Vector-Control" class="headerlink" title="ST Table 位于 MSI-X Table 时，复用每个 Entry 的 Vector Control"></a>ST Table 位于 MSI-X Table 时，复用每个 Entry 的 Vector Control</h3><p>先回忆 MSI-X Table Entry 的基本结构。每个 Entry 占 16 Bytes：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">MSI-X Table Entry</span><br><span class="line">+-------------------------------+</span><br><span class="line">| Message Address (低 32 位)     |  4 Bytes</span><br><span class="line">+-------------------------------+</span><br><span class="line">| Message Address (高 32 位)     |  4 Bytes</span><br><span class="line">+-------------------------------+</span><br><span class="line">| Message Data                  |  4 Bytes</span><br><span class="line">+-------------------------------+</span><br><span class="line">| Vector Control                |  4 Bytes</span><br><span class="line">+-------------------------------+</span><br></pre></td></tr></table></figure>
+
+<p>平时我们比较熟悉的是 Vector Control 中的 <strong>Mask Bit（bit 0）</strong>，用于屏蔽对应的 MSI-X 中断向量。</p>
+<p>当设备选择将 ST Table 放在 MSI-X Table 中时，Vector Control 的高 16 bits 会被复用来保存 Steering Tag：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">Vector Control（32 bits）</span><br><span class="line"></span><br><span class="line">31             24 23             16 15       1 0</span><br><span class="line">+----------------+----------------+----------+-+</span><br><span class="line">|    ST Upper    |    ST Lower    | Reserved |M|</span><br><span class="line">+----------------+----------------+----------+-+</span><br><span class="line">       8 bits           8 bits      15 bits  1 bit</span><br></pre></td></tr></table></figure>
+
+<p>其中：</p>
+<ul>
+<li>bit 0：原有的 Mask Bit，语义不变。</li>
+<li>bit 23:16：ST Lower，保存 Steering Tag 的低 8 bits。</li>
+<li>bit 31:24：在设备支持 Extended TPH Requester 的情况下，作为 ST Upper，保存 Steering Tag 的高 8 bits；否则保留为保留位。</li>
+</ul>
+<p>因此，在支持扩展 ST 的情况下，Vector Control 的 bit 31:16 一起组成 16-bit Steering Tag；不支持扩展时，使用低 8 bits。(<a href="https://www.pedestrian.com.cn/_downloads/d2f2495e73c44b8c3a8dfd4c399f50f0/PCIE_V4.0.pdf">PCIe Base Specification, §7.7.1</a>)</p>
+<p>举个例子，假设某个 MSI-X Entry 对应的 ST 为 <code>0x1234</code>：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">ST Upper = 0x12</span><br><span class="line">ST Lower = 0x34</span><br><span class="line"></span><br><span class="line">Vector Control：</span><br><span class="line"></span><br><span class="line">31             24 23             16 15       1 0</span><br><span class="line">+----------------+----------------+----------+-+</span><br><span class="line">|     0x12       |     0x34       | Reserved |M|</span><br><span class="line">+----------------+----------------+----------+-+</span><br></pre></td></tr></table></figure>
+
+<p>这里有一个很重要的点：</p>
+<p><strong>ST 只是借用了 MSI-X Entry 中 Vector Control 的部分位来存储，并没有改变 MSI-X Message Address 和 Message Data 的含义。</strong> 也就是说，ST Table 与 MSI-X Table 是共享存储布局，不是把 MSI-X 中断消息改造成了 TPH 请求。</p>
+<h3 id="ST-Table-与-MSI-X-Vector-的关系"><a href="#ST-Table-与-MSI-X-Vector-的关系" class="headerlink" title="ST Table 与 MSI-X Vector 的关系"></a>ST Table 与 MSI-X Vector 的关系</h3><p><img src="/images/2026/12/002.png"></p>
+<p>当 TPH 使用 <strong>Interrupt Vector Mode（IV Mode）</strong> 时，设备根据 MSI&#x2F;MSI-X 中断向量号选择 ST Table Entry：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">MSI-X Vector 0 → ST Table Entry 0</span><br><span class="line">MSI-X Vector 1 → ST Table Entry 1</span><br><span class="line">MSI-X Vector 2 → ST Table Entry 2</span><br></pre></td></tr></table></figure>
+
+<p>例如：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">RX Queue 0 → MSI-X Vector 0 → ST[0]</span><br><span class="line">RX Queue 1 → MSI-X Vector 1 → ST[1]</span><br><span class="line">RX Queue 2 → MSI-X Vector 2 → ST[2]</span><br></pre></td></tr></table></figure>
+
+<p>设备可以根据队列与中断向量的对应关系，为不同队列使用不同的 Steering Tag。</p>
+<p>注意：<strong>这并不意味着 ST 是 MSI-X 中断消息的一部分。</strong> MSI-X Vector Number 在这里用于选择 ST Table Entry；选出的 ST 随后被放进设备发出的 TPH Request TLP 中。设备如何把具体 Request 与某个 ST Entry 关联，属于设备实现相关的行为。(<a href="https://www.pedestrian.com.cn/_downloads/d2f2495e73c44b8c3a8dfd4c399f50f0/PCIE_V4.0.pdf">PCIe Base Specification, §6.17.2–6.17.3</a>)</p>
+<h2 id="一个简单的取舍"><a href="#一个简单的取舍" class="headerlink" title="一个简单的取舍"></a>一个简单的取舍</h2><p>把 ST Table 放在 MSI-X Table 中，可以复用现有 MSI-X Entry 的 Vector Control 空间，不需要再单独占用 TPH Capability 后面的 ST Table 空间。</p>
+<p>但这也意味着：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">ST Entry 数量受 MSI-X Table Entry 数量约束</span><br><span class="line"></span><br><span class="line">每个 MSI-X Entry 的 Vector Control 高位不再全部保留</span><br></pre></td></tr></table></figure>
+
+<p>PCIe 规范规定，当 ST Table 位于 MSI-X Table 时，ST Table 的大小受 MSI-X Table 大小限制。软件也需要根据设备报告的 ST Table Location 和 Size 来使用，不能假设每个 MSI-X 设备都采用这种布局。(<a href="https://www.pedestrian.com.cn/_downloads/d2f2495e73c44b8c3a8dfd4c399f50f0/PCIE_V4.0.pdf">PCIe Base Specification</a>)</p>
+<h2 id="记忆图"><a href="#记忆图" class="headerlink" title="记忆图"></a>记忆图</h2><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line">         PCIe Endpoint</span><br><span class="line">               │</span><br><span class="line">        发起 Memory Request</span><br><span class="line">               │</span><br><span class="line">               ▼</span><br><span class="line">         TLP Header</span><br><span class="line">     ┌─────────┴─────────┐</span><br><span class="line">     ▼                   ▼</span><br><span class="line">    TH / PH              ST</span><br><span class="line">使用模式提示         Steering Tag</span><br><span class="line">                         ▲</span><br><span class="line">                         │</span><br><span class="line">                 读取 ST Table Entry</span><br><span class="line">                         ▲</span><br><span class="line">                         │</span><br><span class="line">            ┌────────────┴────────────┐</span><br><span class="line">            │                         │</span><br><span class="line">     TPH Capability              MSI-X Table</span><br><span class="line">      中的 ST Table             Vector Control</span><br><span class="line">                                  高 16 bits</span><br></pre></td></tr></table></figure>
+
+<p>可以简单记成：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">TPH：告诉平台这笔数据可以怎样处理</span><br><span class="line"></span><br><span class="line">ST：提供平台相关的 Steering 信息</span><br><span class="line"></span><br><span class="line">ST Table：保存设备可使用的 Steering Tag</span><br><span class="line"></span><br><span class="line">MSI-X Table 方式：复用每个 Entry 的 Vector Control 高 16 bits</span><br></pre></td></tr></table></figure>
+
+<p>一句话概括：</p>
+<blockquote>
+<p>TPH 让 PCIe 设备在 DMA 请求中携带数据处理提示；当 ST Table 放在 MSI-X Table 时，设备复用每个 MSI-X Entry 的 Vector Control 高位保存 Steering Tag，再根据请求选择相应的 ST 放入 TLP。</p>
+</blockquote>
+<hr>
+<p>参考资料：</p>
+<ol>
+<li><a href="https://docs.kernel.org/PCI/tph.html">Linux Kernel Documentation: TPH Support</a></li>
+<li><a href="https://www.pedestrian.com.cn/_downloads/d2f2495e73c44b8c3a8dfd4c399f50f0/PCIE_V4.0.pdf">PCI Express Base Specification, Rev. 4.0 — §6.17 TLP Processing Hints、§7.7 MSI-X Table、§7.9.13 TPH Requester Capability</a></li>
+<li><a href="https://wangzhou.github.io/TPH-analysis/">TPH analysis — Sherlock’s Blog</a></li>
+<li><a href="https://blog.csdn.net/weixin_40357487/article/details/120582916">PCIe TPH (TLP Processing Hints) 介绍 — CSDN</a></li>
+<li><a href="https://www.phoronix.com/news/AMD-PCIe-TPH-Linux-Patches">AMD Preparing PCIe TPH Support For Upcoming CPUs — Phoronix</a></li>
+<li><a href="https://old.hotchips.org/wp-content/uploads/hc_archives/hc21/1_sun/HC21.23.1.SystemInterconnectTutorial-Epub/HC21.23.131.Ajanovic-Intel-PCIeGen3.pdf">PCIe 3.0 Overview — Hot Chips</a></li>
+<li><a href="https://docs.kernel.org/driver-api/pci/pci.html">Linux PCI Support Library — TPH APIs</a></li>
+<li><a href="https://github.com/torvalds/linux/blob/master/drivers/pci/tph.c">Linux Kernel: drivers&#x2F;pci&#x2F;tph.c</a></li>
+<li><a href="https://mp.weixin.qq.com/s/x7-6R2dnc5lXY9KLXkURNw">[PCIe]当我们在谈论TLP时，我们在谈论什么</a></li>
+</ol>
+
+    
+  </div>
+
+  
+  <!-- Post Copyright -->
+
+    
+
+  
+
+  
+  <footer class="post-footer">
+    
+    <div class="post-tags">
+      
+      <a href="/tags/PCI-PCIe/">PCI&amp;PCIe</a>
+      
+    </div>
+    
+      
+  <nav class="post-nav">  
+      
+      
+      <a class="next" href="/2026/12/26/%E6%AF%8F%E5%91%A8%E5%88%86%E4%BA%AB%E7%AC%AC40%E6%9C%9F/">  
+        <span class="next-text nav-default">每周分享第40期</span>  
+        <span class="prev-text nav-mobile">下一篇</span>  
+        <i class="iconfont icon-right"></i>  
+      </a>  
+      
+  </nav>  
+  
+
+  </footer>
+  
+
+</article>
+        </div>
+          
+  <div class="comments" id="comments">  
+      
+      <div id="disqus_thread">  
+        <noscript>  
+          Please enable JavaScript to view the  
+          <a href="//disqus.com/?ref_noscript">comments powered by Disqus.</a>  
+        </noscript>  
+      </div>  
+      
+  </div>  
+  
+
+      </div>
+    </main>
+    <footer id="footer" class="footer">
+      <!-- Social Links -->
+
+<div class="social-links">
+  
+  
+  
+  
+  <a href="mailto:liujunming1163@gmail.com" class="iconfont icon-email" title="email"></a>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <a href="https://github.com/liujunming" class="iconfont icon-github" title="github"></a>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+  
+  <a href="/atom.xml" class="iconfont icon-rss" title="rss"></a>
+  
+</div>
+
+
+
+<div class="copyright">
+  <span class="power-by">
+    由 <a class="hexo-link" href="https://hexo.io/">Hexo</a> 强力驱动
+  </span>
+  <span class="division">|</span>
+  <span class="theme-info">
+    主题 -
+    <a class="theme-link" href="https://github.com/ahonn/hexo-theme-even">Even</a>
+  </span>
+  <span class="division">|</span>
+  <span class="hosting-info">
+    footer.hosting
+  </span>
+
+  <span class="copyright-year">
+    <span>
+      
+      &copy;
+      
+      2016 - 2026      
+    </span>
+
+    <span class="heart">
+      <i class="iconfont icon-heart"></i>
+    </span>
+
+    <span class="author">liujunming</span>
+  </span>
+
+</div>
+    </footer>
+    <div class="back-to-top" id="back-to-top"> <i class="iconfont icon-up"></i> </div>
+  </div>
+    
+  
+<script type="text/javascript">
+  var disqus_config = function() {
+    this.page.url = 'http://liujunming.github.io/2026/12/26/%E6%B5%85%E8%B0%88PCIe%E7%9A%84TPH-TLP-Processing-Hints/';
+    this.page.identifier = '2026/12/26/浅谈PCIe的TPH-TLP-Processing-Hints/';
+    this.page.title = '浅谈PCIe的TPH(TLP Processing Hints)';
+  };
+  (function() {
+    var d = document,
+      s = d.createElement('script');
+
+    s.src = '//http-liujunming-top-2.disqus.com/embed.js';
+
+    s.setAttribute('data-timestamp', +new Date());
+    (d.head || d.body).appendChild(s);
+  })();
+</script>
+  
+    
+    
+    
+    
+    
+  
+
+  
+
+
+
+
+
+
+
+<script type="text/javascript" src="/lib/jquery/jquery.min.js"></script>
+
+
+
+<script type="text/javascript" src="/lib/slideout/slideout.js"></script>
+
+
+
+<script type="text/javascript" src="/lib/fancybox/jquery.fancybox.pack.js"></script>
+
+
+
+  <script type="text/javascript" src="/js/src/even.js?v=3.0.0"></script>
+</body>
+
+</html>
